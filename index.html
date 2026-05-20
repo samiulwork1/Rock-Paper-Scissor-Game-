@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rock Paper Scissors 🎮</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #2a2a3d;
+      --accent: #00ffcc;
+      --accent2: #ff3cac;
+      --accent3: #ffe600;
+      --text: #e8e8f0;
+      --muted: #6666888;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Scanline overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,255,204,0.015) 2px,
+        rgba(0,255,204,0.015) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Grid background */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,204,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,204,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 760px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 4px 12px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      animation: blink 2s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(18px, 4vw, 30px);
+      line-height: 1.5;
+      color: var(--accent);
+      text-shadow:
+        0 0 20px rgba(0,255,204,0.6),
+        0 0 60px rgba(0,255,204,0.2);
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #888;
+      letter-spacing: 1px;
+    }
+
+    .symbols {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      margin: 24px 0;
+      font-size: 28px;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(0,255,204,0.05),
+        0 20px 60px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(0,255,204,0.03);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .dot.red   { background: #ff5f57; }
+    .dot.yellow{ background: #febc2e; }
+    .dot.green { background: #28c840; }
+
+    .card-title {
+      font-size: 11px;
+      color: #555;
+      letter-spacing: 2px;
+      margin-left: 4px;
+    }
+
+    .embed-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .embed-wrapper iframe {
+      width: 100%;
+      height: 500px;
+      border: none;
+      display: block;
+    }
+
+    /* Instructions */
+    .instructions {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px 16px;
+      text-align: center;
+      position: relative;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .step:hover {
+      border-color: var(--accent);
+      transform: translateY(-3px);
+    }
+
+    .step-num {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 22px;
+      color: var(--accent2);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .step-text {
+      font-size: 12px;
+      color: #999;
+      line-height: 1.7;
+    }
+
+    .step-text span {
+      color: var(--accent3);
+    }
+
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 11px;
+      color: #444;
+      letter-spacing: 1px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      .instructions { grid-template-columns: 1fr; }
+      .embed-wrapper iframe { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="tag">▶ LIVE DEMO</div>
+      <h1>Rock Paper<br>Scissors</h1>
+      <div class="symbols">✊ 🖐️ ✌️</div>
+      <p class="subtitle">// Python game — play it right in your browser</p>
+    </header>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="dot red"></div>
+        <div class="dot yellow"></div>
+        <div class="dot green"></div>
+        <span class="card-title">PYTHON CONSOLE</span>
+      </div>
+      <div class="embed-wrapper">
+        <iframe src="https://trinket.io/embed/python3/f35d06aa2001?outputOnly=true&runOption=run" width="100%" height="356" frameborder="0" marginwidth="0" marginheight="0" allowfullscreen></iframe>
+      </div>
+    </div>
+
+    <div class="instructions">
+      <div class="step">
+        <span class="step-num">0</span>
+        <div class="step-text">Enter <span>0</span> for Rock ✊</div>
+      </div>
+      <div class="step">
+        <span class="step-num">1</span>
+        <div class="step-text">Enter <span>1</span> for Paper 🖐️</div>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <div class="step-text">Enter <span>2</span> for Scissors ✌️</div>
+      </div>
+    </div>
+
+    <footer>
+      <p>Built with Python · Hosted on <a href="https://pages.github.com" target="_blank">GitHub Pages</a> · Powered by <a href="https://trinket.io" target="_blank">Trinket</a></p>
+    </footer>
+  </div>
+</body>
+</html>
